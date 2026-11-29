@@ -15,7 +15,6 @@
         <package android:name="com.hafij.astraplayer" />
         <package android:name="io.github.hafijbge.docscan" />
         <package android:name="com.hafij.screenlingo" />
-        <package android:name="io.github.hafijbge.markd.debug" />
         <package android:name="io.github.hafijbge.worksuite" />
         <package android:name="io.github.hafijbge.extendo" />
         <package android:name="io.github.hafijbge.meshdrop" />
