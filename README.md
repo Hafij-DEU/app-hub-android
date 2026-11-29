@@ -8,6 +8,7 @@ It is the Android companion of [App Hub](https://github.com/Hafij-DEU/Applicatio
 | Astra Player | Hafij-DEU/astra-player-android |
 | DocScan | Hafij-DEU/Scan |
 | ScreenLingo | Hafij-DEU/live-translate |
+| Inkwell PDF | Hafij-DEU/inkwell-pdf |
 | Extendo | Hafij-BGE/Second-monitor |
 | WorkSuite | Hafij-BGE/work-suite (pre-releases) |
 | App Hub itself | Hafij-DEU/app-hub-android |

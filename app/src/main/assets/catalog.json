@@ -4,6 +4,7 @@
     { "id": "astra-player", "name": "Astra Player", "repo": "Hafij-DEU/astra-player-android", "package": "com.hafij.astraplayer", "icon": "icon_astra_player" },
     { "id": "docscan", "name": "DocScan", "repo": "Hafij-DEU/Scan", "package": "io.github.hafijbge.docscan", "icon": "icon_docscan" },
     { "id": "screenlingo", "name": "ScreenLingo", "repo": "Hafij-DEU/live-translate", "package": "com.hafij.screenlingo" },
+    { "id": "inkwell-pdf", "name": "Inkwell PDF", "repo": "Hafij-DEU/inkwell-pdf", "package": "com.hafij.inkwell", "icon": "icon_inkwell_pdf" },
     { "id": "extendo", "name": "Extendo", "repo": "Hafij-BGE/Second-monitor", "package": "io.github.hafijbge.extendo", "icon": "icon_extendo" },
     { "id": "meshdrop", "name": "MeshDrop", "repo": "Hafij-DEU/multidevice-sharing", "package": "io.github.hafijbge.meshdrop", "icon": "icon_meshdrop" },
     { "id": "harbor-files", "name": "Harbor Files", "repo": "Hafij-DEU/harbor", "package": "com.hafij.harborfiles" },

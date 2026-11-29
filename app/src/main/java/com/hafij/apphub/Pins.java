@@ -34,6 +34,8 @@ final class Pins {
                 "0d5accebaeb219e5012b290a87e8ad0b672f2e22f5f85d419b370abcd7d96a50");
         pin("com.hafij.screenlingo",
                 "f15743dc653e8b254edb4421396d746ff6b4b386db5125d0b97b88a3dc4617d1");
+        pin("com.hafij.inkwell",
+                "87aede4f9fae4bc7450bfc0c3a8ae8c5aa789d6759c0a41e88f0f50338ff7162");
         pin("io.github.hafijbge.extendo",
                 "67f42df1108c086af529dff7acba735e22b3e9f8a7a3b5e41c072b0434e5fc08");
         pin("io.github.hafijbge.meshdrop",
