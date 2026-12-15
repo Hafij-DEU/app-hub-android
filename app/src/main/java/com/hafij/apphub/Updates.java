@@ -81,7 +81,7 @@ final class Updates {
                 as.size = a.optLong("size");
                 rel.assets.add(as);
             }
-            AppEntry.Asset best = bestApk(rel);
+            AppEntry.Asset best = bestApk(rel, e.assetPrefix);
             if (best == null) continue;
             // GitHub's list is not strictly newest first (a repo with desktop and Android tags
             // can list an older APK release above a newer one), so keep the highest version.
@@ -97,12 +97,18 @@ final class Updates {
 
     /** Device ABI build first, then a universal/plain build. Builds for other ABIs never match. */
     static AppEntry.Asset bestApk(AppEntry.Release rel) {
+        return bestApk(rel, null);
+    }
+
+    static AppEntry.Asset bestApk(AppEntry.Release rel, String assetPrefix) {
         String[] supported = Build.SUPPORTED_ABIS;
+        String prefix = assetPrefix == null ? null : assetPrefix.toLowerCase(Locale.ROOT);
         AppEntry.Asset best = null;
         int bestScore = -1;
         for (AppEntry.Asset a : rel.assets) {
             String n = a.name.toLowerCase(Locale.ROOT);
             if (!n.endsWith(".apk")) continue;
+            if (prefix != null && !n.startsWith(prefix)) continue;
             String abi = abiOf(n);
             int score;
             if (abi == null) {

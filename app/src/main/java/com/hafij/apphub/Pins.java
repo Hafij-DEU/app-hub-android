@@ -44,6 +44,12 @@ final class Pins {
                 "7e83521d8a6829a2028e4c26ca7c7214893208e64fdc8b566fe559824bb4b6fe");
         pin("io.github.hafijbge.worksuite",
                 "165ae9cd100ad137cfd6423b7802a7f84e34b397f315169d64803f9977610b9a");
+        pin("io.github.hafijbge.officesuite.writer",
+                "165ae9cd100ad137cfd6423b7802a7f84e34b397f315169d64803f9977610b9a");
+        pin("io.github.hafijbge.officesuite.slides",
+                "165ae9cd100ad137cfd6423b7802a7f84e34b397f315169d64803f9977610b9a");
+        pin("io.github.hafijbge.officesuite.sheets",
+                "165ae9cd100ad137cfd6423b7802a7f84e34b397f315169d64803f9977610b9a");
     }
 
     private static void pin(String pkg, String... digests) {

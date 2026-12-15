@@ -11,6 +11,7 @@ final class AppEntry {
     /** Null for user-added apps until their first APK is downloaded. */
     String pkg;
     String icon;
+    String assetPrefix;
     boolean prerelease;
     boolean self;
     boolean custom;

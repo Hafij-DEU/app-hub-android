@@ -74,6 +74,8 @@ final class Catalog {
             e.pkg = o.optString("package", null);
             if (e.pkg != null && e.pkg.isEmpty()) e.pkg = null;
             e.icon = o.optString("icon", null);
+            e.assetPrefix = o.optString("assetPrefix", null);
+            if (e.assetPrefix != null && e.assetPrefix.isEmpty()) e.assetPrefix = null;
             e.prerelease = o.optBoolean("prerelease", false);
             e.self = o.optBoolean("self", false);
             e.custom = custom;
