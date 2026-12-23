@@ -140,6 +140,8 @@ final class InstallQueue {
                 changed();
                 err = install(c, e, apk, false);
             }
+        } catch (java.net.SocketTimeoutException ex) {
+            err = "The connection timed out. Try again.";
         } catch (IOException | RuntimeException ex) {
             // RuntimeException: createSession/getPackageArchiveInfo can throw SecurityException,
             // IllegalStateException etc.; without this the row stays on "Installing…" forever.

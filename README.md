@@ -10,6 +10,8 @@ It is the Android companion of [App Hub](https://github.com/Hafij-DEU/Applicatio
 | ScreenLingo | Hafij-DEU/live-translate |
 | Inkwell PDF | Hafij-DEU/inkwell-pdf |
 | Extendo | Hafij-BGE/Second-monitor |
+| MeshDrop | Hafij-DEU/multidevice-sharing |
+| Harbor Files | Hafij-DEU/harbor |
 | WorkSuite | Hafij-BGE/work-suite (pre-releases) |
 | Office Writer | Hafij-BGE/office-suite-android-apk (pre-releases) |
 | Office Slides | Hafij-BGE/office-suite-android-apk (pre-releases) |
@@ -35,11 +37,13 @@ No code setting turns that off; see "Play Protect" below.
 
 ## Features
 
+- Fits the screen: a bottom bar and one column on phones, a side menu and columns on tablets, and details beside the list in landscape.
+- Search and filters, an Updates page, and What's new (built from `CHANGELOG.md`).
 - Update all in one tap; App Hub updates itself last.
 - Picks the APK for the device ABI (arm64-v8a, armeabi-v7a, x86_64, x86), else a universal APK.
 - Verifies downloads against the release's `SHA256SUMS` when one is published.
 - Background check every 6 hours with a notification. Optional silent auto-install on Wi-Fi.
-- Add any other GitHub repo with APK releases (menu ▸ Add app). New catalog apps also need a `<queries>` entry in the manifest, or App Hub only sees them after installing them itself.
+- Add any other GitHub repo with APK releases (the + button). New catalog apps also need a `<queries>` entry in the manifest, or App Hub only sees them after installing them itself.
 - The app list also loads from `catalog.json` in this repo, so new apps show up without an App Hub release.
 - ETag caching, so checks rarely count against GitHub's 60/hour limit. An optional token lifts it.
 
@@ -51,6 +55,9 @@ Add an entry to `catalog.json` (repo root, read by installed copies) and to
 ```json
 { "id": "myapp", "name": "My App", "repo": "owner/repo", "package": "com.example.myapp" }
 ```
+
+`"assetPrefix"` limits an app to APKs with that name, for repos that release several apps.
+`"tagPrefix"` limits it to releases with that tag, for repos that also release desktop apps.
 
 `"prerelease": true` makes App Hub also consider GitHub pre-releases for that app.
 
@@ -67,6 +74,8 @@ reputation, not on how it is installed. To reduce them:
 ## Build
 
 Plain Java, no AndroidX, no dependencies. Builds offline.
+Every release adds its entry to `CHANGELOG.md` first; the app shows the newest four.
+Debug builds install next to the released app (`com.hafij.apphub.debug`).
 
 ```bash
 source ~/.android/apphub-release.env

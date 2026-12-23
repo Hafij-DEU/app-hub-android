@@ -11,7 +11,10 @@ final class AppEntry {
     /** Null for user-added apps until their first APK is downloaded. */
     String pkg;
     String icon;
+    /** Only APKs whose name starts with this belong to the app (several apps in one repo). */
     String assetPrefix;
+    /** Only releases whose tag starts with this carry the app's APK; null = any. */
+    String tagPrefix;
     boolean prerelease;
     boolean self;
     boolean custom;

@@ -49,8 +49,17 @@ final class GitHub {
         }
     }
 
-    static Response releases(Context c, String repo, boolean includePre) throws IOException {
-        String url = "https://api.github.com/repos/" + repo + "/releases?per_page=20";
+    /** Releases asked for at once; a page with fewer is the last one. 100 is GitHub's maximum. */
+    static final int PAGE_SIZE = 100;
+
+    /**
+     * One page of a repo's releases (the first is 1). The github.com fallback pages by itself, so
+     * its answer to any page is the whole list up to the first release {@code app} can use.
+     */
+    static Response releases(Context c, AppEntry app, int page, boolean includePre) throws IOException {
+        String repo = app.repo;
+        String url = "https://api.github.com/repos/" + repo + "/releases?per_page=" + PAGE_SIZE
+                + (page > 1 ? "&page=" + page : "");
         IOException apiError = null;
         if (!limited()) {
             try {
@@ -63,7 +72,7 @@ final class GitHub {
         }
         // The API limit is used up: github.com's own release pages do not count against it.
         try {
-            String json = WebReleases.fetch(repo, includePre);
+            String json = WebReleases.fetch(app, includePre);
             // Keep it as the last known answer. Without its ETag the next API call asks afresh.
             write(cacheFile(c, url, ".body"), json);
             cacheFile(c, url, ".etag").delete();

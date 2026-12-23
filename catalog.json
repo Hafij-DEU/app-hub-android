@@ -7,7 +7,7 @@
     { "id": "inkwell-pdf", "name": "Inkwell PDF", "repo": "Hafij-DEU/inkwell-pdf", "package": "com.hafij.inkwell", "icon": "icon_inkwell_pdf" },
     { "id": "extendo", "name": "Extendo", "repo": "Hafij-BGE/Second-monitor", "package": "io.github.hafijbge.extendo", "icon": "icon_extendo" },
     { "id": "meshdrop", "name": "MeshDrop", "repo": "Hafij-DEU/multidevice-sharing", "package": "io.github.hafijbge.meshdrop", "icon": "icon_meshdrop" },
-    { "id": "harbor-files", "name": "Harbor Files", "repo": "Hafij-DEU/harbor", "package": "com.hafij.harborfiles" },
+    { "id": "harbor-files", "name": "Harbor Files", "repo": "Hafij-DEU/harbor", "package": "com.hafij.harborfiles", "tagPrefix": "HarborFiles-" },
     { "id": "worksuite", "name": "WorkSuite", "repo": "Hafij-BGE/work-suite", "package": "io.github.hafijbge.worksuite", "prerelease": true },
     { "id": "office-writer", "name": "Office Writer", "repo": "Hafij-BGE/office-suite-android-apk", "package": "io.github.hafijbge.officesuite.writer", "assetPrefix": "OfficeWriter-", "prerelease": true },
     { "id": "office-slides", "name": "Office Slides", "repo": "Hafij-BGE/office-suite-android-apk", "package": "io.github.hafijbge.officesuite.slides", "assetPrefix": "OfficeSlides-", "prerelease": true },

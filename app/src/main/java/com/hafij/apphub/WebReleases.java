@@ -49,59 +49,67 @@ final class WebReleases {
         String htmlUrl;
     }
 
+    /** The feed lists 10 releases at a time; look at most this many times 10 back for an APK. */
+    private static final int MAX_FEED_PAGES = 10;
+
     /**
-     * Releases in feed order; assets are fetched for each stable one whose version beats the
+     * Releases in feed order, paging back until one has an APK for the app; assets are fetched for each stable one whose version beats the
      * best APK release seen so far (the feed is not strictly by version). Releases
      * newer than /releases/latest are pre-releases; the feed does not mark older ones, so they
      * are taken as stable. Assets are only fetched for releases Updates would look at. Throws
      * when none of the feed's releases has a usable APK.
      */
-    static String fetch(String repo, boolean includePre) throws IOException {
-        List<Entry> entries = feed(repo);
+    static String fetch(AppEntry app, boolean includePre) throws IOException {
+        String repo = app.repo;
         String latest = includePre ? null : latestTagPath(repo);
         boolean stable = false, found = false;
         String bestVersion = null;
         JSONArray out = new JSONArray();
         try {
-            for (Entry en : entries) {
-                if (latest != null && en.tagPath.equals(latest)) stable = true;
-                boolean pre = !includePre && !stable;
-                JSONObject r = new JSONObject();
-                r.put("tag_name", en.tag);
-                r.put("name", en.title.isEmpty() ? en.tag : en.title);
-                r.put("body", en.body);
-                r.put("html_url", en.htmlUrl);
-                r.put("published_at", en.updated);
-                r.put("prerelease", pre);
-                out.put(r);
-                if (pre) continue;
-                // Only a higher version than the best APK so far can change Updates' pick.
-                String v = Versions.fromTag(en.tag);
-                if (bestVersion != null && !Versions.newer(v, bestVersion)) continue;
-                AppEntry.Release rel = assets(repo, en);
-                JSONArray arr = new JSONArray();
-                for (AppEntry.Asset a : rel.assets) {
-                    arr.put(new JSONObject()
-                            .put("name", a.name)
-                            .put("browser_download_url", a.url)
-                            .put("size", a.size));
+            List<Entry> entries = feed(repo, null);
+            for (int page = 1; !entries.isEmpty(); page++) {
+                for (Entry en : entries) {
+                    if (latest != null && en.tagPath.equals(latest)) stable = true;
+                    boolean pre = !includePre && !stable;
+                    JSONObject r = new JSONObject();
+                    r.put("tag_name", en.tag);
+                    r.put("name", en.title.isEmpty() ? en.tag : en.title);
+                    r.put("body", en.body);
+                    r.put("html_url", en.htmlUrl);
+                    r.put("published_at", en.updated);
+                    r.put("prerelease", pre);
+                    out.put(r);
+                    if (pre || !Updates.tagMatches(app, en.tag)) continue;
+                    // Only a higher version than the best APK so far can change Updates' pick.
+                    String v = Versions.fromTag(en.tag);
+                    if (bestVersion != null && !Versions.newer(v, bestVersion)) continue;
+                    AppEntry.Release rel = assets(repo, en);
+                    JSONArray arr = new JSONArray();
+                    for (AppEntry.Asset a : rel.assets) {
+                        arr.put(new JSONObject()
+                                .put("name", a.name)
+                                .put("browser_download_url", a.url)
+                                .put("size", a.size));
+                    }
+                    r.put("assets", arr);
+                    if (Updates.bestApk(rel, app.assetPrefix) != null) {
+                        found = true;
+                        bestVersion = v;
+                    }
                 }
-                r.put("assets", arr);
-                if (Updates.bestApk(rel) != null) {
-                    found = true;
-                    bestVersion = v;
-                }
+                if (found || page == MAX_FEED_PAGES) break;
+                entries = feed(repo, entries.get(entries.size() - 1).tagPath);
             }
         } catch (JSONException e) {
             throw new Unusable("Could not read github.com releases", e);
         }
-        // The feed holds only the newest releases; an older APK is left to the cached API answer.
         if (!found) throw new Unusable("No APK in the newest github.com releases", null);
         return out.toString();
     }
 
-    private static List<Entry> feed(String repo) throws IOException {
-        String xml = get(WEB + repo + "/releases.atom");
+    /** The 10 newest releases, or the 10 that follow the release tagged {@code after}. */
+    private static List<Entry> feed(String repo, String after) throws IOException {
+        String xml = get(WEB + repo + "/releases.atom" + (after == null ? "" : "?after=" + after));
         List<Entry> list = new ArrayList<>();
         try {
             XmlPullParser p = Xml.newPullParser();

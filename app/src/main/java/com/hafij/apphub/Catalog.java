@@ -76,6 +76,8 @@ final class Catalog {
             e.icon = o.optString("icon", null);
             e.assetPrefix = o.optString("assetPrefix", null);
             if (e.assetPrefix != null && e.assetPrefix.isEmpty()) e.assetPrefix = null;
+            e.tagPrefix = o.optString("tagPrefix", null);
+            if (e.tagPrefix != null && e.tagPrefix.isEmpty()) e.tagPrefix = null;
             e.prerelease = o.optBoolean("prerelease", false);
             e.self = o.optBoolean("self", false);
             e.custom = custom;

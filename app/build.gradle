@@ -13,8 +13,8 @@ android {
         applicationId 'com.hafij.apphub'
         minSdk 26
         targetSdk 35
-        versionCode 11
-        versionName '1.0.10'
+        versionCode 12
+        versionName '1.1.0'
     }
 
     signingConfigs {
@@ -29,6 +29,10 @@ android {
     }
 
     buildTypes {
+        // Installs next to the released App Hub, so testing never touches it.
+        debug {
+            applicationIdSuffix '.debug'
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -47,4 +51,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    // CHANGELOG.md is the one source of the in-app "What's new" list.
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/changelog')
 }
+
+def copyChangelog = tasks.register('copyChangelog', Copy) {
+    from rootProject.file('CHANGELOG.md')
+    into layout.buildDirectory.dir('generated/changelog')
+}
+tasks.named('preBuild') { dependsOn copyChangelog }

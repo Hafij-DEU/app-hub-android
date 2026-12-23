@@ -19,6 +19,9 @@ final class Updates {
 
     private static final String[] ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"};
 
+    /** How far back to look for an APK: this many pages of GitHub.PAGE_SIZE releases. */
+    private static final int MAX_PAGES = 5;
+
     static void refreshInstalled(Context c, AppEntry e) {
         e.installedVersion = null;
         if (e.pkg == null) return;
@@ -35,9 +38,18 @@ final class Updates {
         e.staleNote = null;
         try {
             boolean pre = e.prerelease || Settings.includePrerelease(c);
-            GitHub.Response r = GitHub.releases(c, e.repo, pre);
-            e.staleNote = r.staleNote;
-            pick(c, e, new JSONArray(r.body));
+            e.release = null;
+            e.asset = null;
+            e.sums = null;
+            // A repo shared with desktop apps can have many newer releases without an APK, so
+            // keep looking further back until one turns up.
+            for (int page = 1; page <= MAX_PAGES && e.release == null; page++) {
+                GitHub.Response r = GitHub.releases(c, e, page, pre);
+                if (r.staleNote != null) e.staleNote = r.staleNote;
+                JSONArray list = new JSONArray(r.body);
+                pick(e, list, pre);
+                if (list.length() < GitHub.PAGE_SIZE) break;
+            }
             if (e.release == null) e.error = "No release with an APK yet";
         } catch (IOException ex) {
             e.error = ex.getMessage();
@@ -55,17 +67,14 @@ final class Updates {
         Settings.prefs(c).edit().putLong("last_check", System.currentTimeMillis()).apply();
     }
 
-    private static void pick(Context c, AppEntry e, JSONArray releases) throws JSONException {
-        e.release = null;
-        e.asset = null;
-        e.sums = null;
-        boolean pre = e.prerelease || Settings.includePrerelease(c);
+    private static void pick(AppEntry e, JSONArray releases, boolean pre) throws JSONException {
         for (int i = 0; i < releases.length(); i++) {
             JSONObject r = releases.getJSONObject(i);
             if (r.optBoolean("draft")) continue;
             if (r.optBoolean("prerelease") && !pre) continue;
             AppEntry.Release rel = new AppEntry.Release();
             rel.tag = r.optString("tag_name");
+            if (!tagMatches(e, rel.tag)) continue;
             rel.name = r.optString("name", rel.tag);
             rel.body = r.optString("body", "");
             rel.htmlUrl = r.optString("html_url");
@@ -95,11 +104,11 @@ final class Updates {
         }
     }
 
-    /** Device ABI build first, then a universal/plain build. Builds for other ABIs never match. */
-    static AppEntry.Asset bestApk(AppEntry.Release rel) {
-        return bestApk(rel, null);
+    static boolean tagMatches(AppEntry e, String tag) {
+        return e.tagPrefix == null || tag.startsWith(e.tagPrefix);
     }
 
+    /** Device ABI build first, then a universal/plain build. Builds for other ABIs never match. */
     static AppEntry.Asset bestApk(AppEntry.Release rel, String assetPrefix) {
         String[] supported = Build.SUPPORTED_ABIS;
         String prefix = assetPrefix == null ? null : assetPrefix.toLowerCase(Locale.ROOT);
