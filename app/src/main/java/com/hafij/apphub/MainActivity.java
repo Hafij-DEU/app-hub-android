@@ -60,6 +60,8 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends Activity implements InstallQueue.Listener {
     /** True while the activity is started; install confirmations open directly then. */
     static volatile boolean visible;
+    /** Extra of a tapped notification: open the Updates section. */
+    static final String OPEN_UPDATES = "updates";
 
     private static final int RAIL_FROM = 600, PANE_FROM = 900, PANE_WIDTH = 380, RAIL_WIDTH = 84;
     /** Narrowest app card; more columns are added while each stays at least this wide. */
@@ -128,6 +130,8 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
             query = state.getString("query", "");
             selectedId = state.getString("selected");
             showNews |= state.getBoolean("news");
+        } else if (getIntent().getBooleanExtra(OPEN_UPDATES, false)) {
+            section = UPDATES;
         }
         boolean first = apps == null;
         if (first) apps = Catalog.load(this);
@@ -155,6 +159,12 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         out.putString("selected", selectedId);
         out.putBoolean("details", sheetDetails != null);
         out.putBoolean("news", whatsNewOpen);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra(OPEN_UPDATES, false)) showSection(UPDATES);
     }
 
     @Override
@@ -976,6 +986,9 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
     private void settings() {
         LinearLayout updates = group("Updates");
+        updates.addView(link("Update notifications", Notify.allowed(this)
+                ? "On. Checked after the phone starts and every few hours."
+                : "Off. Tap to allow them, or you will not hear about updates.", this::notificationSettings));
         updates.addView(toggle("Install updates automatically",
                 "In the background, on Wi-Fi only. Needs Android 12 or newer.",
                 Settings.autoInstall(this), on -> save("auto_install", on)));
@@ -1015,6 +1028,11 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         LinearLayout about = group("About");
         about.addView(link("What's new", "Changes in the last releases", this::whatsNew));
         about.addView(link("Reefora Hub " + BuildConfig.VERSION_NAME, "Developer, licence and source code", this::about));
+    }
+
+    private void notificationSettings() {
+        startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
     }
 
     private LinearLayout group(String name) {

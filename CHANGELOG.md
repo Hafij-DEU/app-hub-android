@@ -2,6 +2,15 @@
 
 Reefora Hub shows the four newest releases from this file under "What's new".
 
+## 1.3.0 - 2026-12-24
+
+### New
+- Reefora Hub looks for updates after your phone starts and tells you with a notification.
+- Settings shows whether update notifications are allowed, and one tap opens the switch.
+
+### Improved
+- Tapping an update notification opens the Updates page.
+
 ## 1.2.0 - 2026-12-24
 
 ### New

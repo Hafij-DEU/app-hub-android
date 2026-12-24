@@ -24,8 +24,16 @@ final class Notify {
         return m;
     }
 
+    /** Whether Android lets Reefora Hub show its update notifications. */
+    static boolean allowed(Context c) {
+        NotificationManager m = nm(c);
+        return m.areNotificationsEnabled()
+                && m.getNotificationChannel(CHANNEL).getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
+
     private static PendingIntent openApp(Context c) {
-        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.OPEN_UPDATES, true);
         return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 

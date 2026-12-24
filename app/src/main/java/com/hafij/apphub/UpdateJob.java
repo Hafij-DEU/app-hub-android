@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Periodic background check; optionally installs the updates it finds. */
 public final class UpdateJob extends JobService {
-    private static final int JOB_ID = 42;
+    private static final int JOB_ID = 42, SOON_ID = 43;
     private static final long PERIOD = 6 * 60 * 60 * 1000L;
 
     static void schedule(Context c) {
@@ -25,6 +25,15 @@ public final class UpdateJob extends JobService {
                 .setPeriodic(PERIOD)
                 .setPersisted(true)
                 .build());
+    }
+
+    /** One check about a minute from now, once there is a network. */
+    static void soon(Context c) {
+        c.getSystemService(JobScheduler.class).schedule(
+                new JobInfo.Builder(SOON_ID, new ComponentName(c, UpdateJob.class))
+                        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                        .setMinimumLatency(60 * 1000L)
+                        .build());
     }
 
     @Override
