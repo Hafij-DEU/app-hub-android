@@ -29,6 +29,15 @@ final class GitHub {
     /** When the API's rate limit resets (ms since epoch); 0 while not limited. */
     private static volatile long limitedUntil;
 
+    /** The developer's server is not asked again before this (ms since epoch). */
+    private static volatile long mirrorOffUntil;
+
+    /** The accounts that the server answers for. */
+    private static boolean mirrored(String repo) {
+        String owner = repo.substring(0, Math.max(0, repo.indexOf('/'))).toLowerCase(java.util.Locale.ROOT);
+        return owner.equals("hafij-deu") || owner.equals("hafij-bge") || owner.equals("storytold");
+    }
+
     static final class Response {
         final String body;
         /** Why a cached answer was used instead of a fresh one; null when the answer is fresh. */
@@ -60,6 +69,19 @@ final class GitHub {
         String repo = app.repo;
         String url = "https://api.github.com/repos/" + repo + "/releases?per_page=" + PAGE_SIZE
                 + (page > 1 ? "&page=" + page : "");
+        // Without a token, the developer's server asks GitHub with its own, so the limit of 60 checks per
+        // hour and network does not apply. When it does not answer, GitHub is asked directly.
+        if (Settings.token(c).isEmpty() && mirrored(repo) && System.currentTimeMillis() > mirrorOffUntil) {
+            try {
+                Response r = get(c, url.replace("https://api.github.com", DeviceCount.SERVER + "/v1/github"), false);
+                if (r.staleNote == null) return r;
+                mirrorOffUntil = System.currentTimeMillis() + 300_000;
+            } catch (IOException e) {
+                int code = e instanceof HttpError ? ((HttpError) e).code : 0;
+                // 503: no answer about this app only
+                if (code != 404 && code != 503) mirrorOffUntil = System.currentTimeMillis() + 300_000;
+            }
+        }
         IOException apiError = null;
         if (!limited()) {
             try {

@@ -8,7 +8,6 @@
     { "id": "extendo", "name": "Extendo", "repo": "Hafij-BGE/Second-monitor", "package": "io.github.hafijbge.extendo", "icon": "icon_extendo" },
     { "id": "meshdrop", "name": "Reefora Drop", "repo": "Hafij-DEU/multidevice-sharing", "package": "io.github.hafijbge.meshdrop", "icon": "icon_meshdrop" },
     { "id": "harbor-files", "name": "Reefora Files", "repo": "Hafij-DEU/harbor", "package": "com.hafij.harborfiles", "icon": "icon_harbor_files", "tagPrefix": "HarborFiles-" },
-    { "id": "worksuite", "name": "Reefora Office", "repo": "Hafij-BGE/work-suite", "package": "io.github.hafijbge.worksuite", "icon": "icon_worksuite", "prerelease": true },
     { "id": "office-writer", "name": "Reefora Writer", "repo": "Hafij-BGE/office-suite-android-apk", "package": "io.github.hafijbge.officesuite.writer", "icon": "icon_office_writer", "assetPrefix": "OfficeWriter-", "prerelease": true },
     { "id": "office-slides", "name": "Reefora Slides", "repo": "Hafij-BGE/office-suite-android-apk", "package": "io.github.hafijbge.officesuite.slides", "icon": "icon_office_slides", "assetPrefix": "OfficeSlides-", "prerelease": true },
     { "id": "office-sheets", "name": "Reefora Sheets", "repo": "Hafij-BGE/office-suite-android-apk", "package": "io.github.hafijbge.officesuite.sheets", "icon": "icon_office_sheets", "assetPrefix": "OfficeSheets-", "prerelease": true }

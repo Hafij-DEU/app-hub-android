@@ -14,7 +14,6 @@ It is the Android companion of [Reefora Hub](https://github.com/Hafij-DEU/Applic
 | Extendo | Hafij-BGE/Second-monitor |
 | Reefora Drop | Hafij-DEU/multidevice-sharing |
 | Reefora Files | Hafij-DEU/harbor |
-| Reefora Office | Hafij-BGE/work-suite (pre-releases) |
 | Reefora Writer | Hafij-BGE/office-suite-android-apk (pre-releases) |
 | Reefora Slides | Hafij-BGE/office-suite-android-apk (pre-releases) |
 | Reefora Sheets | Hafij-BGE/office-suite-android-apk (pre-releases) |
@@ -86,6 +85,12 @@ source ~/.android/apphub-release.env
 
 The release key lives outside the repo. Every Reefora Hub release must use the same key,
 or installed copies cannot update themselves.
+
+## Privacy
+
+Once a day the app tells the developer that one more device uses it: the app's version, the system and a
+code that changes every month. No name, file or address is stored, and nothing is sent on the first day.
+**Settings › Privacy › Count this device** turns it off.
 
 ## License
 

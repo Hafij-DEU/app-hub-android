@@ -2,6 +2,15 @@
 
 Reefora Hub shows the four newest releases from this file under "What's new".
 
+## 1.4.0 - 2026-12-24
+
+### New
+- Update checks no longer need a GitHub login. They go through the developer's own server, so GitHub's limit of 60 checks an hour is no longer in the way.
+- The app counts how many devices use it: once a day it sends its version, the system and a code that changes every month, no name and no files. Turn it off with Count this device in Settings.
+
+### Removed
+- Reefora Office was removed from the list. Its successors are Reefora Writer, Slides and Sheets.
+
 ## 1.3.0 - 2026-12-24
 
 ### New

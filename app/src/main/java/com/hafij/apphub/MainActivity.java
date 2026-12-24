@@ -124,6 +124,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         widthDp = getResources().getConfiguration().screenWidthDp;
         pane = widthDp >= PANE_FROM;
         boolean showNews = WhatsNew.noteLaunch(this);
+        DeviceCount.start(this);
         if (state != null) {
             section = state.getInt("section");
             filter = state.getInt("filter");
@@ -1000,8 +1001,9 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
         LinearLayout github = group("GitHub token (optional)");
         String saved = Settings.token(this);
-        github.addView(ui.text("Without a token, all devices on your network share GitHub's limit of 60 checks "
-                + "per hour. A token raises it to 5,000. A fine-grained token with no permissions is enough.",
+        github.addView(ui.text("Not needed for the apps in Reefora Hub. For other GitHub apps that you add, all devices on your "
+                + "network share GitHub's limit of 60 checks per hour. A token raises it to 5,000. "
+                + "A fine-grained token with no permissions is enough.",
                 14, ui.sub), ui.below(Ui.MATCH, Ui.WRAP, 4));
         EditText token = new EditText(this);
         token.setHint("Paste a token");
@@ -1024,6 +1026,10 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         lp.setMarginStart(ui.dp(10));
         buttons.addView(create, lp);
         github.addView(buttons, ui.below(Ui.MATCH, Ui.WRAP, 8));
+
+        LinearLayout privacy = group("Privacy");
+        privacy.addView(toggle(DeviceCount.SETTING, DeviceCount.SETTING_HINT,
+                DeviceCount.enabled(this), on -> DeviceCount.setEnabled(this, on)));
 
         LinearLayout about = group("About");
         about.addView(link("What's new", "Changes in the last releases", this::whatsNew));
