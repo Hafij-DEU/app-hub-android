@@ -275,7 +275,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
         LinearLayout top = ui.row();
         top.setPadding(side + ui.dp(4), ui.dp(8), side - ui.dp(6), 0);
-        title = ui.heading("App Hub", rail ? 28 : 24);
+        title = ui.heading("Reefora Hub", rail ? 28 : 24);
         top.addView(title, Ui.fill());
         addButton = ui.iconButton(R.drawable.ic_add, "Add app");
         addButton.setOnClickListener(v -> addApp());
@@ -397,7 +397,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
     private void showSection(int s) {
         section = s;
-        title.setText(s == APPS ? "App Hub" : SECTIONS[s]);
+        title.setText(s == APPS ? "Reefora Hub" : SECTIONS[s]);
         int tools = s == APPS ? View.VISIBLE : View.GONE;
         searchBox.setVisibility(tools);
         chipScroll.setVisibility(tools);
@@ -482,7 +482,8 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         String q = query.trim().toLowerCase(Locale.ROOT);
         for (AppEntry e : apps) {
             if (filter == INSTALLED && !e.installed() || filter == NOT_INSTALLED && e.installed()) continue;
-            if (!q.isEmpty() && !(e.name + " " + e.repo).toLowerCase(Locale.ROOT).contains(q)) continue;
+            // The id holds the name an app had before, so searching for that still works.
+            if (!q.isEmpty() && !(e.name + " " + e.id + " " + e.repo).toLowerCase(Locale.ROOT).contains(q)) continue;
             shown.add(e);
         }
         if (shown.isEmpty()) {
@@ -491,7 +492,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         } else {
             grid(shown);
         }
-        TextView foot = ui.text("Updates of apps installed through App Hub go through without a dialog on Android 12+. "
+        TextView foot = ui.text("Updates of apps installed through Reefora Hub go through without a dialog on Android 12+. "
                 + "The first install of each app asks once.", 13, ui.sub);
         foot.setPadding(ui.dp(8), ui.dp(10), ui.dp(8), 0);
         add(foot);
@@ -575,8 +576,8 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
     private View permissionCard() {
         LinearLayout card = ui.card();
-        card.addView(ui.heading("Allow App Hub to install apps", 17));
-        card.addView(ui.text("Android asks for this once. Without it App Hub can only download.", 14, ui.sub),
+        card.addView(ui.heading("Allow Reefora Hub to install apps", 17));
+        card.addView(ui.text("Android asks for this once. Without it Reefora Hub can only download.", 14, ui.sub),
                 ui.below(Ui.MATCH, Ui.WRAP, 4));
         Button b = ui.button("Allow", true);
         b.setOnClickListener(v -> openInstallPermission());
@@ -887,7 +888,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
     private boolean canInstall() {
         if (getPackageManager().canRequestPackageInstalls()) return true;
-        toast("Allow App Hub to install apps first");
+        toast("Allow Reefora Hub to install apps first");
         openInstallPermission();
         return false;
     }
@@ -1013,7 +1014,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
 
         LinearLayout about = group("About");
         about.addView(link("What's new", "Changes in the last releases", this::whatsNew));
-        about.addView(link("App Hub " + BuildConfig.VERSION_NAME, "Developer, licence and source code", this::about));
+        about.addView(link("Reefora Hub " + BuildConfig.VERSION_NAME, "Developer, licence and source code", this::about));
     }
 
     private LinearLayout group(String name) {
@@ -1096,12 +1097,12 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         TextView body = ui.text("Developed by Md. Hafijur Rahman\n\n"
                 + "GitHub: https://github.com/Hafij-DEU/app-hub-android\n"
                 + "License: MIT (see LICENSE in the repository)\n\n"
-                + "Open-source licenses: App Hub uses only the Android platform; it bundles no third-party libraries.\n\n"
+                + "Open-source licenses: Reefora Hub uses only the Android platform; it bundles no third-party libraries.\n\n"
                 + "This app was generated with AI. Developer support may not be available.", 15, ui.text);
         body.setAutoLinkMask(Linkify.WEB_URLS);
         body.setText(body.getText());
         body.setPadding(ui.dp(24), ui.dp(4), ui.dp(24), ui.dp(28));
-        openSheet("App Hub " + BuildConfig.VERSION_NAME, body);
+        openSheet("Reefora Hub " + BuildConfig.VERSION_NAME, body);
     }
 
     // ---- what's new ---------------------------------------------------------------------------

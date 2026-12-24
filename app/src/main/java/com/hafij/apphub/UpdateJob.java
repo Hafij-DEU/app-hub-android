@@ -70,7 +70,7 @@ public final class UpdateJob extends JobService {
         List<String> done = new ArrayList<>(), failed = new ArrayList<>();
         for (AppEntry e : pending) {
             if (e.self) {
-                Notify.result(c, "Updated " + done.size() + " apps", "Now updating App Hub itself");
+                Notify.result(c, "Updated " + done.size() + " apps", "Now updating Reefora Hub itself");
             }
             String err = InstallQueue.installBlocking(c, e);
             if (err == null) done.add(e.name + " " + e.release.version);

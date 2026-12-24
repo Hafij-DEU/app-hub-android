@@ -1,6 +1,16 @@
 # Changelog
 
-App Hub shows the four newest releases from this file under "What's new".
+Reefora Hub shows the four newest releases from this file under "What's new".
+
+## 1.2.0 - 2026-12-24
+
+### New
+- App Hub is now called Reefora Hub.
+- The apps in the list show their new Reefora names and icons.
+
+### Improved
+- The icon you know stays, with a small coral added.
+- Your settings, added apps and installed apps stay as they are.
 
 ## 1.1.0 - 2026-12-23
 
