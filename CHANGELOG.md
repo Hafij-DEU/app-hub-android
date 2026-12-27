@@ -2,6 +2,11 @@
 
 Reefora Hub shows the four newest releases from this file under "What's new".
 
+## 1.4.2 - 2026-12-27
+
+### Fixed
+- Updates no longer stop with "Too many active sessions". Reefora Hub now closes old installs that were never confirmed, also the ones that are already stuck.
+
 ## 1.4.1 - 2026-12-27
 
 ### New

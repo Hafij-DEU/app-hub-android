@@ -329,6 +329,7 @@ final class InstallQueue {
         if (silent && Build.VERSION.SDK_INT >= 33) {
             params.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE);
         }
+        InstallSessions.closeOld(c, pi, e.pkg);
         int id = pi.createSession(params);
         CompletableFuture<String> result = new CompletableFuture<>();
         sessions.put(id, result);
@@ -349,10 +350,7 @@ final class InstallQueue {
             session.commit(pending.getIntentSender());
         } catch (IOException | RuntimeException ex) {
             sessions.remove(id);
-            try {
-                pi.abandonSession(id);
-            } catch (RuntimeException ignored) {
-            }
+            InstallSessions.abandon(c, pi, id);
             throw ex instanceof IOException ? (IOException) ex : new IOException(ex.getMessage(), ex);
         }
         try {
@@ -360,6 +358,7 @@ final class InstallQueue {
             return r.isEmpty() ? null : r;
         } catch (Exception ex) {
             sessions.remove(id);
+            InstallSessions.abandon(c, pi, id);
             return "Install timed out";
         }
     }

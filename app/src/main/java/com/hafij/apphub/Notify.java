@@ -6,8 +6,11 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.service.notification.StatusBarNotification;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 final class Notify {
     private Notify() {}
@@ -57,6 +60,13 @@ final class Notify {
 
     static void confirm(Context c, int session, String name, PendingIntent pi) {
         post(c, 1000 + session, "Tap to update " + name, "Android needs your confirmation once", pi);
+    }
+
+    /** The sessions whose "Tap to update" notification is still there. */
+    static Set<Integer> confirming(Context c) {
+        Set<Integer> out = new HashSet<>();
+        for (StatusBarNotification n : nm(c).getActiveNotifications()) out.add(n.getId() - 1000);
+        return out;
     }
 
     static void cancel(Context c, int session) {
