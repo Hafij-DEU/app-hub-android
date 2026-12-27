@@ -5,6 +5,8 @@
 One app that installs and updates all my Android apps from their GitHub releases.
 It is the Android companion of [Reefora Hub](https://github.com/Hafij-DEU/Application-hub) for Ubuntu.
 
+<p align="center"><img src="docs/screenshots/phone.webp" width="300" alt="Reefora Hub on a phone"></p>
+
 | App | Repository |
 |---|---|
 | Reefora Player | Hafij-DEU/astra-player-android |
