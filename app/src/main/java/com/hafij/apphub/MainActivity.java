@@ -190,6 +190,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         if (afterPermission != null) {
             Runnable update = afterPermission;
             afterPermission = null;
+            UpdateOffer.waiting(this, null);
             if (getPackageManager().canRequestPackageInstalls()) update.run();
             render();
         }
@@ -264,6 +265,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
                 checking = false;
                 if (current == null) return;
                 current.render();
+                if (current.resumeUpdate()) return;
                 if (asked) current.checkedNow();
                 else current.offerUpdate(false);
             });
@@ -291,6 +293,19 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         else toast("Reefora Hub is up to date");
     }
 
+    /** Goes on with an update when Android ended the app while its install permission was given. */
+    private boolean resumeUpdate() {
+        if (afterPermission != null) return false; // this process still has it: see onStart
+        AppEntry e = self();
+        boolean waited = UpdateOffer.takeWaiting(this, e == null || !e.hasUpdate() ? null : e.release.version);
+        if (!waited || !getPackageManager().canRequestPackageInstalls()
+                || !UpdateOffer.canInstall(e.repo, e.asset.url, e.asset.sha256)) return false;
+        asked = false;
+        showSection(UPDATES);
+        InstallQueue.enqueue(this, e);
+        return true;
+    }
+
     /** The pop-up for a new version: by itself once a day while nothing else is open, or when asked for. */
     private void offerUpdate(boolean now) {
         AppEntry e = self();
@@ -298,7 +313,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         // The version shown is the one installed, also when a check runs meanwhile.
         AppEntry.Asset asset = e.asset, sums = e.sums;
         String version = e.release.version, tag = e.release.tag;
-        if (!now && (checking || !hasWindowFocus() || !UpdateOffer.enabled(this) || !UpdateOffer.due(this, version))) return;
+        if (!now && (checking || sheet != null || !hasWindowFocus() || !UpdateOffer.enabled(this) || !UpdateOffer.due(this, version))) return;
         UpdateOffer.shown(this, version);
 
         LinearLayout box = ui.column();
@@ -320,7 +335,10 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
             Context app = getApplicationContext();
             Runnable update = () -> InstallQueue.enqueue(app, e, asset, sums);
             if (canInstall()) update.run();
-            else afterPermission = update;
+            else {
+                afterPermission = update;
+                UpdateOffer.waiting(this, version);
+            }
         });
         box.addView(go, ui.below(Ui.MATCH, Ui.WRAP, 20));
         LinearLayout more = new LinearLayout(this);

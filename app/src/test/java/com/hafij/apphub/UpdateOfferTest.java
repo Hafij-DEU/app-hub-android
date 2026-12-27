@@ -26,6 +26,16 @@ public class UpdateOfferTest {
     }
 
     @Test
+    public void anUpdateGoesOnAfterThePermissionOnlyForTheSameVersionAndSoon() {
+        assertTrue(UpdateOffer.resumes("1.5", "1.5", 1000, 61_000));
+        assertFalse("another version", UpdateOffer.resumes("1.6", "1.5", 1000, 61_000));
+        assertFalse("nothing waits", UpdateOffer.resumes("1.5", null, 0, 1000));
+        assertFalse("no update found", UpdateOffer.resumes(null, "1.5", 1000, 61_000));
+        assertFalse("too long ago", UpdateOffer.resumes("1.5", "1.5", 0, UpdateOffer.DAY));
+        assertFalse("clock set back", UpdateOffer.resumes("1.5", "1.5", 5000, 1000));
+    }
+
+    @Test
     public void onlyACheckedFileOfTheOwnRepoIsInstalled() {
         String url = "https://github.com/" + REPO + "/releases/download/v1.5/ReeforaHub.apk";
         assertTrue(UpdateOffer.canInstall(REPO, url, SHA));

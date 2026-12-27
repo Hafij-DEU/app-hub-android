@@ -10,6 +10,7 @@ Reefora Hub shows the four newest releases from this file under "What's new".
 
 ### Improved
 - Every download is compared with the checksum that GitHub gives for it.
+- After you allow Reefora Hub to install apps, the update goes on by itself, also when Android restarts the app.
 
 ## 1.4.0 - 2026-12-24
 

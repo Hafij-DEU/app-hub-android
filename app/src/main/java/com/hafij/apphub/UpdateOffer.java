@@ -12,7 +12,9 @@ final class UpdateOffer {
 
     /** Prefs key of the switch in Settings. */
     static final String CHECK = "own_update_check";
-    private static final String SKIPPED = "offer_skipped", VERSION = "offer_version", SHOWN = "offer_shown";
+    private static final String SKIPPED = "offer_skipped", VERSION = "offer_version", SHOWN = "offer_shown",
+            WAITING = "offer_waiting", WAITING_SINCE = "offer_waiting_since";
+    private static final long WAIT = 30 * 60 * 1000L;
     static final long DAY = 24 * 60 * 60 * 1000L;
     private static final int NOTES = 8;
 
@@ -37,6 +39,29 @@ final class UpdateOffer {
 
     static void skip(Context c, String version) {
         Settings.prefs(c).edit().putString(SKIPPED, version).apply();
+    }
+
+    /**
+     * Remembers the update that waits for Android's install permission, or forgets it (null).
+     * Android 11+ may end this app when the permission is given, so memory alone is not enough.
+     */
+    static void waiting(Context c, String version) {
+        Settings.prefs(c).edit().putString(WAITING, version)
+                .putLong(WAITING_SINCE, System.currentTimeMillis()).apply();
+    }
+
+    /** True once, when {@code version} is the update that was waiting for the permission. */
+    static boolean takeWaiting(Context c, String version) {
+        SharedPreferences p = Settings.prefs(c);
+        String waiting = p.getString(WAITING, null);
+        if (waiting == null) return false;
+        long since = p.getLong(WAITING_SINCE, 0);
+        p.edit().remove(WAITING).remove(WAITING_SINCE).apply();
+        return resumes(version, waiting, since, System.currentTimeMillis());
+    }
+
+    static boolean resumes(String version, String waiting, long since, long now) {
+        return waiting != null && waiting.equals(version) && now >= since && now - since < WAIT;
     }
 
     /** The APK is a file of this repo's release, and GitHub gives its SHA-256. */
