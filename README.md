@@ -41,8 +41,9 @@ No code setting turns that off; see "Play Protect" below.
 - Fits the screen: a bottom bar and one column on phones, a side menu and columns on tablets, and details beside the list in landscape.
 - Search and filters, an Updates page, and What's new (built from `CHANGELOG.md`).
 - Update all in one tap; Reefora Hub updates itself last.
+- A pop-up once a day when a new Reefora Hub is out (Update, Later or Skip this version); off in Settings.
 - Picks the APK for the device ABI (arm64-v8a, armeabi-v7a, x86_64, x86), else a universal APK.
-- Verifies downloads against the release's `SHA256SUMS` when one is published.
+- Verifies downloads against GitHub's checksum and the release's `SHA256SUMS` when one is published.
 - Background check every 6 hours with a notification. Optional silent auto-install on Wi-Fi.
 - Add any other GitHub repo with APK releases (the + button). New catalog apps also need a `<queries>` entry in the manifest, or Reefora Hub only sees them after installing them itself.
 - The app list also loads from `catalog.json` in this repo, so new apps show up without an Reefora Hub release.
@@ -74,13 +75,13 @@ reputation, not on how it is installed. To reduce them:
 
 ## Build
 
-Plain Java, no AndroidX, no dependencies. Builds offline.
+Plain Java, no AndroidX, no dependencies (JUnit for the tests only). Builds offline.
 Every release adds its entry to `CHANGELOG.md` first; the app shows the newest four.
 Debug builds install next to the released app (`com.hafij.apphub.debug`).
 
 ```bash
 source ~/.android/apphub-release.env
-~/.local/opt/gradle-8.11.1/bin/gradle --offline assembleRelease
+~/.local/opt/gradle-8.11.1/bin/gradle --offline testDebugUnitTest assembleRelease
 ```
 
 The release key lives outside the repo. Every Reefora Hub release must use the same key,

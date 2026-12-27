@@ -88,6 +88,7 @@ final class Updates {
                 as.name = a.optString("name");
                 as.url = a.optString("browser_download_url");
                 as.size = a.optLong("size");
+                as.sha256 = UpdateOffer.sha256(a.optString("digest"));
                 rel.assets.add(as);
             }
             AppEntry.Asset best = bestApk(rel, e.assetPrefix);

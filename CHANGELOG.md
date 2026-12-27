@@ -2,6 +2,15 @@
 
 Reefora Hub shows the four newest releases from this file under "What's new".
 
+## 1.4.1 - 2026-12-27
+
+### New
+- A pop-up tells you when a new version of Reefora Hub is out and installs it when you press Update. You can skip a version, or turn the pop-up off in Settings.
+- Settings has Check now for a new version of Reefora Hub.
+
+### Improved
+- Every download is compared with the checksum that GitHub gives for it.
+
 ## 1.4.0 - 2026-12-24
 
 ### New

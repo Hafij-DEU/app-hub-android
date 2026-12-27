@@ -13,8 +13,8 @@ android {
         applicationId 'com.hafij.apphub'
         minSdk 26
         targetSdk 35
-        versionCode 15
-        versionName '1.4.0'
+        versionCode 16
+        versionName '1.4.1'
     }
 
     signingConfigs {
@@ -54,6 +54,10 @@ android {
 
     // CHANGELOG.md is the one source of the in-app "What's new" list.
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/changelog')
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
 }
 
 def copyChangelog = tasks.register('copyChangelog', Copy) {

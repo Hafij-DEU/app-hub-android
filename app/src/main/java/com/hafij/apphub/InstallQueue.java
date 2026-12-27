@@ -71,21 +71,27 @@ final class InstallQueue {
 
     /** Queues an install; returns at once. */
     static void enqueue(Context ctx, AppEntry e) {
+        enqueue(ctx, e, e.asset, e.sums);
+    }
+
+    /** Queues exactly this file: a check for updates running meanwhile replaces the entry's own. */
+    static void enqueue(Context ctx, AppEntry e, AppEntry.Asset asset, AppEntry.Asset sums) {
         if (queued(e.id)) return;
         Status s = new Status();
         s.text = "Waiting…";
         status.put(e.id, s);
         changed();
         Context app = ctx.getApplicationContext();
-        worker.execute(() -> run(app, e, s));
+        worker.execute(() -> run(app, e, asset, sums, s));
     }
 
     /** Runs the install on the calling thread; used by the background job. Returns an error or null. */
     static String installBlocking(Context ctx, AppEntry e) {
         Status s = new Status();
         status.put(e.id, s);
+        AppEntry.Asset asset = e.asset, sums = e.sums;
         try {
-            return worker.submit(() -> run(ctx.getApplicationContext(), e, s)).get();
+            return worker.submit(() -> run(ctx.getApplicationContext(), e, asset, sums, s)).get();
         } catch (Exception ex) {
             return ex.getMessage();
         }
@@ -106,14 +112,17 @@ final class InstallQueue {
         }
     }
 
-    private static String run(Context c, AppEntry e, Status s) {
+    private static String run(Context c, AppEntry e, AppEntry.Asset asset, AppEntry.Asset sums, Status s) {
         File dir = new File(c.getCacheDir(), "apk");
         dir.mkdirs();
         File apk = new File(dir, e.id + ".apk");
         String err;
         try {
-            download(e.asset.url, apk, e.asset.size, s);
-            if (e.sums != null) verify(c, e, apk, s);
+            download(asset.url, apk, asset.size, s);
+            if (asset.sha256 != null && !asset.sha256.equals(sha256(apk))) {
+                throw new IOException("Checksum mismatch; download is corrupt");
+            }
+            if (sums != null) verify(asset, sums, apk, s);
             s.text = "Installing…";
             s.percent = -1;
             changed();
@@ -196,14 +205,14 @@ final class InstallQueue {
     }
 
     /** Checks the APK against the release's SHA256SUMS when one is published. */
-    private static void verify(Context c, AppEntry e, File apk, Status s) throws IOException {
+    private static void verify(AppEntry.Asset asset, AppEntry.Asset sumsFile, File apk, Status s) throws IOException {
         s.text = "Verifying…";
         changed();
-        String sums = GitHub.readAll(GitHub.open(e.sums.url).getInputStream());
+        String sums = GitHub.readAll(GitHub.open(sumsFile.url).getInputStream());
         String want = null;
         for (String line : sums.split("\n")) {
             String[] p = line.trim().split("\\s+\\*?", 2);
-            if (p.length == 2 && p[1].trim().replaceFirst("^\\*", "").equals(e.asset.name)) {
+            if (p.length == 2 && p[1].trim().replaceFirst("^\\*", "").equals(asset.name)) {
                 want = p[0].toLowerCase(Locale.ROOT);
             }
         }

@@ -62,11 +62,11 @@ final class Versions {
     }
 
     private static final Pattern PRE = Pattern.compile(
-            "^[-._+ ]?(alpha|beta|rc|pre|preview|dev|snapshot)(?![a-z])[-._]?(\\d*)");
+            "^[-._+ ]?(alpha|beta|rc|pre|preview|dev|nightly|snapshot)(?![a-z])[-._]?(\\d*)");
 
     /**
      * Pre-release rank after the numbers: 0 = final (or an unknown suffix such as "-debug"),
-     * negative = pre-release (dev/snapshot &lt; alpha &lt; beta &lt; pre/preview &lt; rc).
+     * negative = pre-release (dev/nightly/snapshot &lt; alpha &lt; beta &lt; pre/preview &lt; rc).
      * Returns {rank, number}.
      */
     static int[] preRelease(String v) {
@@ -77,7 +77,7 @@ final class Versions {
         if (!m.find()) return new int[] {0, 0};
         int rank;
         switch (m.group(1)) {
-            case "dev": case "snapshot": rank = -5; break;
+            case "dev": case "nightly": case "snapshot": rank = -5; break;
             case "alpha": rank = -4; break;
             case "beta": rank = -3; break;
             case "pre": case "preview": rank = -2; break;

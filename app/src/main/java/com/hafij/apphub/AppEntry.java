@@ -51,5 +51,7 @@ final class AppEntry {
         String name;
         String url;
         long size;
+        /** Lower-case hex from GitHub's digest; null when it gives none. */
+        String sha256;
     }
 }

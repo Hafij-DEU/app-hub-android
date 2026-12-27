@@ -100,7 +100,11 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
     private Dialog sheet;
     /** The details inside {@link #sheet}; null when the sheet shows something else. */
     private LinearLayout sheetDetails;
-    private boolean whatsNewOpen;
+    private boolean whatsNewOpen, offerOpen;
+    /** "Check now" was tapped: say what the check found. */
+    private static boolean asked;
+    /** The update to start once Android allows installs (its Settings screen is open). */
+    private static Runnable afterPermission;
 
     /** Views showing an install's progress, updated in place while a download runs. */
     private static final class Progress {
@@ -148,7 +152,15 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         if (first) refresh();
         AppEntry open = find(selectedId);
         if (showNews) whatsNew();
+        else if (state != null && state.getBoolean("offer")) offerUpdate(true);
         else if (state != null && state.getBoolean("details") && open != null) details(open);
+    }
+
+    /** Also when a sheet or dialog over this screen closed: the pop-up for a new version waits for that. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) offerUpdate(false);
     }
 
     @Override
@@ -160,6 +172,7 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         out.putString("selected", selectedId);
         out.putBoolean("details", sheetDetails != null);
         out.putBoolean("news", whatsNewOpen);
+        out.putBoolean("offer", offerOpen);
     }
 
     @Override
@@ -174,6 +187,12 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
         visible = true;
         InstallQueue.setListener(this);
         render();
+        if (afterPermission != null) {
+            Runnable update = afterPermission;
+            afterPermission = null;
+            if (getPackageManager().canRequestPackageInstalls()) update.run();
+            render();
+        }
         if (!checking && System.currentTimeMillis() - Settings.lastCheck(this) > 10 * 60 * 1000L) refresh();
     }
 
@@ -243,9 +262,83 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
                 InstallQueue.status.values().removeIf(st -> !st.active);
                 apps = fresh;
                 checking = false;
-                if (current != null) current.render();
+                if (current == null) return;
+                current.render();
+                if (asked) current.checkedNow();
+                else current.offerUpdate(false);
             });
         });
+    }
+
+    // ---- a new version of Reefora Hub itself --------------------------------------------------
+
+    private static AppEntry self() {
+        for (AppEntry e : apps) if (e.self) return e;
+        return null;
+    }
+
+    private void checkNow() {
+        asked = true;
+        toast("Checking…");
+        refresh();
+    }
+
+    private void checkedNow() {
+        asked = false;
+        AppEntry e = self();
+        if (e != null && e.hasUpdate()) offerUpdate(true);
+        else if (e == null || e.release == null || e.staleNote != null) toast("The check failed. Try again later.");
+        else toast("Reefora Hub is up to date");
+    }
+
+    /** The pop-up for a new version: by itself once a day while nothing else is open, or when asked for. */
+    private void offerUpdate(boolean now) {
+        AppEntry e = self();
+        if (e == null || !e.hasUpdate() || InstallQueue.queued(e.id)) return;
+        // The version shown is the one installed, also when a check runs meanwhile.
+        AppEntry.Asset asset = e.asset, sums = e.sums;
+        String version = e.release.version, tag = e.release.tag;
+        if (!now && (checking || !hasWindowFocus() || !UpdateOffer.enabled(this) || !UpdateOffer.due(this, version))) return;
+        UpdateOffer.shown(this, version);
+
+        LinearLayout box = ui.column();
+        box.setPadding(ui.dp(24), ui.dp(4), ui.dp(24), ui.dp(24));
+        box.addView(ui.text("You have " + e.installedVersion + ".", 15, ui.sub));
+        for (String line : UpdateOffer.notes(e.release.body)) {
+            box.addView(ui.text("•  " + line, 15, ui.text), ui.below(Ui.MATCH, Ui.WRAP, 8));
+        }
+        boolean direct = UpdateOffer.canInstall(e.repo, asset.url, asset.sha256);
+        Button go = ui.button(direct ? "Update" : "Open download page", true);
+        go.setOnClickListener(v -> {
+            sheet.dismiss();
+            if (!direct) {
+                browse(UpdateOffer.page(e.repo, tag));
+                return;
+            }
+            showSection(UPDATES); // shows the download
+            // Without Android's permission its screen opens first; the update goes on after it.
+            Context app = getApplicationContext();
+            Runnable update = () -> InstallQueue.enqueue(app, e, asset, sums);
+            if (canInstall()) update.run();
+            else afterPermission = update;
+        });
+        box.addView(go, ui.below(Ui.MATCH, Ui.WRAP, 20));
+        LinearLayout more = new LinearLayout(this);
+        Button skip = ui.button("Skip this version", false);
+        skip.setOnClickListener(v -> {
+            UpdateOffer.skip(this, version);
+            sheet.dismiss();
+        });
+        more.addView(skip, Ui.fill());
+        Button later = ui.button("Later", false);
+        later.setOnClickListener(v -> sheet.dismiss());
+        LinearLayout.LayoutParams lp = Ui.fill();
+        lp.setMarginStart(ui.dp(10));
+        more.addView(later, lp);
+        box.addView(more, ui.below(Ui.MATCH, Ui.WRAP, 10));
+        sheetDetails = null;
+        openSheet("Reefora Hub " + version + " is available", box);
+        offerOpen = true;
     }
 
     private static AppEntry find(String id) {
@@ -781,11 +874,13 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
             sheet.setOnDismissListener(null);
             sheet.dismiss();
         }
+        whatsNewOpen = offerOpen = false;
         sheet = ui.sheet(head, body);
         sheet.setOnDismissListener(d -> {
             sheet = null;
             sheetDetails = null;
             whatsNewOpen = false;
+            offerOpen = false;
         });
         sheet.show();
     }
@@ -998,6 +1093,10 @@ public final class MainActivity extends Activity implements InstallQueue.Listene
                     save("prerelease", on);
                     refresh();
                 }));
+        updates.addView(toggle("Check for new versions",
+                "Of Reefora Hub, once a day; a new version installs only when you press Update.",
+                UpdateOffer.enabled(this), on -> save(UpdateOffer.CHECK, on)));
+        updates.addView(link("Check now", "You have Reefora Hub " + BuildConfig.VERSION_NAME, this::checkNow));
 
         LinearLayout github = group("GitHub token (optional)");
         String saved = Settings.token(this);
